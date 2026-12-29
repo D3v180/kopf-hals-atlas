@@ -1,0 +1,19 @@
+# Kopf-Hals-Atlas
+
+Lernwebsite zur Anatomie von Kopf und Hals für Medizinstudierende: 3D-Atlas, Steckbriefe, Themenseiten, Karteikarten und Quiz.
+
+**Öffnen:** Doppelklick auf `index.html`. Es braucht keinen Server, kein Internet und kein Konto. Zum Weitergeben genügen `index.html` und der Ordner `dist`.
+
+## Weiterentwickeln
+
+- `npm install`, dann `npm test` (Daten, Lernlogik, Modell) und `npm run build` (erzeugt `dist/app.js` und `dist/stil.css`). `npm start` startet einen lokalen Server.
+- Fachtexte: `src/daten/*.js`, Themenseiten: `src/themen.js`. Nach jeder Änderung testen und bauen.
+- 3D-Modell neu erzeugen: `tools/liste.mjs`, dann `tools/export.py` in Blender, dann `tools/modell.mjs`. Dafür ist der auf Kopf und Hals zugeschnittene Z-Anatomy-Export nötig, der hier nicht beiliegt.
+
+## Lizenzen
+
+- `dist/modell.js`: bearbeitet aus [Z-Anatomy](https://www.z-anatomy.com/), CC BY-SA 4.0, beruht auf BodyParts3D (© The Database Center for Life Science). Hirnnerven und Foramina: University of Dundee, CAHID, CC BY 4.0. Das bearbeitete Modell steht ebenfalls unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de).
+- three.js, meshoptimizer: MIT. Schriften Spectral und Public Sans: SIL OFL 1.1.
+- Texte und Ohr-Zeichnung sind eigens für dieses Projekt erstellt.
+
+Der Atlas dient dem Lernen. Er ersetzt kein Lehrbuch und keine ärztliche Beurteilung.

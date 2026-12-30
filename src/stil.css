@@ -130,6 +130,8 @@ main { position: fixed; inset: var(--kopf) 0 0; overflow: auto; z-index: 5; } [d
 @media (max-width: 1240px) { #steckbrief { width: 340px; } #ebenen { width: 270px; } .hat-auswahl #ebenen:not([hidden]) ~ .leiste { left: calc(50% - 35px); max-width: calc(100% - 670px); } }
 @media (max-width: 1240px) { .haupt a { padding: 0 11px; } .haupt .icon { display: none; } .bereichskarten { grid-template-columns: 1fr; } .startwahl { width: 54vw; } }
 @media (max-width: 1080px) { .haupt a { padding: 0 8px; } .roentgen { grid-template-columns: 1fr; } .haupt .icon { display: none; } .kopf { gap: 16px; } }
+@media (min-width: 821px) { .marke, .haupt { flex: none; } .marke-la { white-space: nowrap; } }
+@media (max-width: 1080px) and (min-width: 821px) { .leiste .segment { flex: 0 1 auto; max-width: 100%; overflow-x: auto; scrollbar-width: none; } .leiste .segment button { padding: 6px 6px; font-size: .84rem; } .hat-auswahl #ebenen:not([hidden]) ~ .leiste { display: none; } }
 @media (max-width: 820px) {
   .film a { min-width: 19px; height: 19px; padding: 0 3px; font-size: 0.68rem; }
   :root { --kopf: 54px; } .kopf { padding: 0 12px; gap: 12px; } .marke-de { display: none; } .suche { width: auto; flex: 1; max-width: 420px; } #treffer { width: calc(100vw - 24px); }

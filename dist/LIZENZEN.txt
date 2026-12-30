@@ -1,6 +1,6 @@
 Lizenzen der mitgelieferten Bestandteile
 
-3D-Modell (modell.js): bearbeitet aus Z-Anatomy (https://www.z-anatomy.com/), beruht auf BodyParts3D, (c) The Database Center for Life Science. Hirnnerven und Foramina: University of Dundee, CAHID, CC BY 4.0.
+3D-Modell (modell.js und modell-*.js): bearbeitet aus Z-Anatomy (https://www.z-anatomy.com/), beruht auf BodyParts3D, (c) The Database Center for Life Science. Hirnnerven und Foramina: University of Dundee, CAHID, CC BY 4.0.
 Aenderungen: auf Kopf und Hals zugeschnitten, vereinfacht, neu eingefaerbt, einzelne Strukturen zusammengefasst, gespiegelt oder schematisch ergaenzt.
 Lizenz des bearbeiteten Modells: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/legalcode
 

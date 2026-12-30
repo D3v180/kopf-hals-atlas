@@ -1,0 +1,13 @@
+// Bausteine für die selbst erstellten Zeichnungen.
+export const F = { muskel: '#b4584d', muskelHell: '#d98b7b', knochen: '#e6d8b8', knochenTief: '#c4b48c', knorpel: '#9fc3c4', band: '#d5dccf', nerv: '#f2c53d', arterie: '#e5443b', vene: '#4f86d9', lymphe: '#79b86a', haut: '#e2b296', fett: '#ecd69a', text: '#f5ecd8', akzent: '#e6b566' };
+export const T = (x, y, t, k = 'la', a = 'start') => `<text x="${x}" y="${y}" class="${k}" text-anchor="${a}">${t}</text>`;
+// Beschriftung mit Bezugslinie: Punkt px, py und Text bei x, y. zwei = kleine zweite Zeile.
+export const L = (px, py, x, y, t, zwei = '', a = x > px ? 'start' : 'end') => { const kx = a === 'start' ? x - 8 : x + 8; return `<path class="bz" d="M${px} ${py}L${kx} ${y - 5}"/><circle cx="${px}" cy="${py}" r="3" fill="${F.text}"/>${T(x, y, t, 'la', a)}${zwei ? T(x, y + 18, zwei, 'kl', a) : ''}`; };
+export const fig = (titel, b, h, inhalt, unter) => `<figure class="zeichnung"><div class="rahmen"><svg viewBox="0 0 ${b} ${h}" role="img" aria-label="${titel}">${inhalt}</svg></div><figcaption>${unter}</figcaption></figure>`;
+export const pfeil = (x1, y1, x2, y2, f = F.text, w = 2.4) => { const a = Math.atan2(y2 - y1, x2 - x1), s = 5 + w * 2.2, p = (d) => `${(x2 - s * Math.cos(a + d)).toFixed(1)} ${(y2 - s * Math.sin(a + d)).toFixed(1)}`; return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${f}" stroke-width="${w}" fill="none"/><path d="M${p(0.45)}L${x2} ${y2}L${p(-0.45)}Z" fill="${f}"/>`; };
+export const bogen = (cx, cy, r, a, b, f, w = 2) => { const p = (g) => `${(cx + r * Math.cos((g * Math.PI) / 180)).toFixed(1)} ${(cy + r * Math.sin((g * Math.PI) / 180)).toFixed(1)}`; return `<path d="M${p(a)}A${r} ${r} 0 ${Math.abs(b - a) > 180 ? 1 : 0} ${b > a ? 1 : 0} ${p(b)}" stroke="${f}" stroke-width="${w}" fill="none"/>`; };
+export const kreis = (x, y, r, f, rest = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${rest}/>`;
+export const pfad = (d, f = 'none', s = 'none', w = 0, rest = '') => `<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" ${rest}/>`;
+// Vereinfachte Körperfigur von vorn, 200 breit, 440 hoch, Ursprung oben Mitte.
+export const FIGUR = 'M0 4C15 4 22 15 21 30C20 44 14 53 9 57L10 68C22 74 42 74 50 84C57 93 59 118 62 142C65 168 71 190 74 214L79 240C80 249 75 256 70 252C64 247 65 238 63 226C59 204 51 184 47 162L41 124C40 146 38 164 39 184C41 206 45 226 44 256C43 290 39 312 38 336C37 366 32 392 31 414L38 428C36 434 18 434 15 429L15 412C13 384 12 356 10 330C8 302 5 276 2 250L0 244Z';
+export const figur = (x, y, m, f, rest = '') => `<g transform="translate(${x} ${y}) scale(${m})"><path d="${FIGUR}" fill="${f}" ${rest}/><path d="${FIGUR}" fill="${f}" transform="scale(-1 1)" ${rest}/></g>`;

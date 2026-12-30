@@ -1,10 +1,12 @@
-import { systeme, nachId, strukturen } from '../daten/index.js';
+import { nachId } from '../daten/index.js';
+import { aktive, aktiveSysteme, beiWechsel, grpVon } from '../logik/bereich.js';
 import { neueFrage, fragearten } from '../logik/quiz.js';
 import { speicher } from '../logik/speicher.js';
 import { el, esc, reich } from '../ui.js';
 import { hebeHervor, neutral, lernRand, systemWahl } from './karten.js';
 
 const wahl = speicher.hole('quizwahl', { systeme: [], arten: Object.keys(fragearten), anzahl: 10 });
+beiWechsel(() => { q = null; });
 let q = null; // { frage, antwort, nr, richtig, zuletzt, fehler }
 const erlaubt = (k) => { const a = wahl.arten.filter((x) => fragearten[x] && !(k.ohne3d && ['finden', 'benennen'].includes(x))); return a.length ? a : ['begriff']; };
 export const titel = () => 'Quiz';
@@ -19,7 +21,7 @@ function pruefe(k) { const f = neueFrage({ arten: erlaubt(k), systeme: wahl.syst
 function start(k) {
   neutral(k); k.beiKlick = null; k.ohneTipp = false; const st = speicher.hole('quizstand', {}); const l = Object.entries(st).filter(([a]) => fragearten[a]);
   el('.lerntafel').innerHTML = `<h1>Quiz</h1><p class="vorspann">Benennen, im Modell finden und Zusammenhänge abfragen. Nach jeder Antwort siehst du die Struktur im Modell.</p>
-  <form onsubmit="return false"><fieldset class="auswahl"><legend>Fragearten</legend>${Object.entries(fragearten).map(([a, n]) => `<label><input type="checkbox" name="art" value="${a}" ${wahl.arten.includes(a) ? 'checked' : ''} ${k.ohne3d && ['finden', 'benennen'].includes(a) ? 'disabled' : ''}><span class="punkt"></span>${n}</label>`).join('')}</fieldset>${systemWahl(wahl.systeme, systeme)}
+  <form onsubmit="return false"><fieldset class="auswahl"><legend>Fragearten</legend>${Object.entries(fragearten).map(([a, n]) => `<label><input type="checkbox" name="art" value="${a}" ${wahl.arten.includes(a) ? 'checked' : ''} ${k.ohne3d && ['finden', 'benennen'].includes(a) ? 'disabled' : ''}><span class="punkt"></span>${n}</label>`).join('')}</fieldset>${systemWahl(wahl.systeme)}
   <label class="zeile">Fragen pro Runde <select name="anzahl">${[5, 10, 20, 40].map((n) => `<option ${n === wahl.anzahl ? 'selected' : ''}>${n}</option>`).join('')}</select></label></form>
   <button class="knopf voll gross" data-tu="start">Quiz starten</button><p id="qhinweis" class="leise" role="status"></p>
   ${l.length ? `<h2>Bisher richtig</h2><ul class="fortschritt">${l.map(([a, [r, g]]) => `<li style="--f:#e6b566;--p:${r / g}"><span>${fragearten[a]}</span><span>${Math.round((r / g) * 100)} % von ${g}</span><i></i></li>`).join('')}</ul>` : ''}`;
@@ -45,8 +47,8 @@ function frage(k) {
   if (!q.gezeigt || (fertig && q.gezeigt !== 'antwort')) {
     if (fertig || f.art === 'benennen' || f.art === 'innervation') hebeHervor(k, s.id);
     else if (finden && k.szene) {
-      const grp = strukturen.filter((x) => x.sys === s.sys && (x.grp === s.grp || s.sys === 'knochen')); const einzeln = new Set((grp.length > 3 ? grp : strukturen.filter((x) => x.sys === s.sys)).map((x) => x.id));
-      k.szene.setze({ einzeln, kontext: new Set(strukturen.filter((x) => x.sys === 'knochen').map((x) => x.id)), auswahl: null, markiert: new Set(), geist: false, verborgen: new Set(), schnitt: 'aus' }); k.szene.rahme([...einzeln], null, 'schraeg');
+      const grp = aktive().filter((x) => x.sys === s.sys && (grpVon(x) === grpVon(s) || s.sys === 'knochen')); const einzeln = new Set((grp.length > 3 ? grp : aktive().filter((x) => x.sys === s.sys)).map((x) => x.id));
+      k.szene.setze({ einzeln, start: null, lernen: false, ua: '', kontext: new Set(aktive().filter((x) => x.sys === 'knochen').map((x) => x.id)), auswahl: null, markiert: new Set(), geist: false, verborgen: new Set(), schnitt: 'aus' }); k.szene.rahme([...einzeln], null, 'schraeg');
     } else neutral(k);
     q.gezeigt = fertig ? 'antwort' : 'frage';
   }

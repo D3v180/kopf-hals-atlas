@@ -1,8 +1,8 @@
 // Themenseiten. In Texten verweist [[kennung|Text]] auf eine Struktur.
 // modell = Gruppe, die im 3D-Atlas gezeigt wird.
-import { strukturen } from './daten/index.js';
+import { strukturen } from '../daten/index.js';
 
-const f = strukturen.filter((s) => s.pos);
+const f = strukturen.filter((s) => s.pos && s.b.includes('kopf-hals'));
 const hn = strukturen.filter((s) => s.nr);
 const link = (id, text) => `[[${id}|${text}]]`;
 const grube = (g) => f.filter((x) => x.grp === g).map((x) => [link(x.id, x.la), x.inhalt, x.ziel]);
@@ -123,7 +123,7 @@ export const themen = [
       { art: 'weg', titel: 'Weg des Schalls', sys: 'organe', schritte: [['1', 'Trommelfell (Membrana tympanica)'], ['2', 'Hammer (Malleus)'], ['3', 'Amboss (Incus)'], ['4', 'Steigbügel (Stapes)'], ['5', 'Ovales Fenster (Fenestra vestibuli)'], ['6', 'Cochlea, Corti-Organ, [[n-vestibulocochlearis|N. cochlearis (VIII)]]']] },
       { art: 'merke', text: 'Hohe Töne werden an der Basis der Cochlea abgebildet, tiefe am Apex (Tonotopie). Bei einer Fazialisparese kann durch Ausfall des M. stapedius eine Hyperakusis entstehen.' },
     ] },
-  { id: 'fachbegriffe', titel: 'Fachbegriffe', la: 'Termini generales', kurz: 'Lage, Richtung, Ebenen, Bewegungen und Wortbausteine, die überall vorkommen.',
+  { id: 'fachbegriffe', motto: 'cranialis · caudalis<br>medialis · lateralis<br>ventralis · dorsalis', titel: 'Fachbegriffe', la: 'Termini generales', kurz: 'Lage, Richtung, Ebenen, Bewegungen und Wortbausteine, die überall vorkommen.',
     teile: [
       { art: 'tabelle', titel: 'Lage und Richtung', kopf: ['Fachbegriff', 'Bedeutung', 'Beispiel'], zeilen: [
         ['kranial (cranialis), superior', 'zum Kopf hin, oben', 'Der Pharynx liegt kranial des Oesophagus.'], ['kaudal (caudalis), inferior', 'zum Steiß hin, unten', 'Die Clavicula liegt kaudal des Os hyoideum.'], ['rostral (rostralis)', 'zur Schnauze hin; am Gehirn: nach vorn', 'Das Mittelhirn liegt rostral der Pons.'], ['anterior, ventral', 'vorn, bauchwärts', 'Die Trachea liegt ventral des Oesophagus.'], ['posterior, dorsal', 'hinten, rückenwärts', 'Der N. trochlearis tritt dorsal aus.'], ['medial', 'zur Mitte hin', 'Die A. carotis liegt medial der V. jugularis interna.'], ['lateral', 'zur Seite hin', 'Das Os zygomaticum liegt lateral der Maxilla.'], ['median', 'genau in der Mittelebene', 'Das Lig. cricothyroideum medianum.'], ['superficialis / profundus', 'oberflächlich / tief', 'A. temporalis superficialis, Aa. temporales profundae.'], ['ipsilateral / kontralateral', 'auf derselben / auf der Gegenseite', 'Bei Hypoglossusparese weicht die Zunge ipsilateral ab.'] ] },
@@ -134,4 +134,3 @@ export const themen = [
       { art: 'tabelle', titel: 'Nervenfasern', kopf: ['Begriff', 'Bedeutung'], zeilen: [['afferent / efferent', 'zum Zentralnervensystem hin / vom Zentralnervensystem weg'], ['somatisch / viszeral', 'Haut, Muskeln, Gelenke / Organe, Drüsen, Gefäße'], ['branchiomotorisch', 'zu Muskeln, die aus den Schlundbögen entstanden sind'], ['prä- / postganglionär', 'vor / nach der Umschaltung im Ganglion'], ['sympathisch / parasympathisch', 'Leistung und Alarm / Ruhe und Verdauung']] },
     ] },
 ];
-export const themaNachId = new Map(themen.map((t) => [t.id, t]));

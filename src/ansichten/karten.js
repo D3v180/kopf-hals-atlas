@@ -1,4 +1,5 @@
-import { systeme, nachId, systemNachId, strukturen } from '../daten/index.js';
+import { nachId, systemNachId, strukturen } from '../daten/index.js';
+import { aktiv, aktive, aktiveSysteme, istAktiv, beiWechsel, grpVon } from '../logik/bereich.js';
 import { karten, stapel, bewerte } from '../logik/srs.js';
 import { speicher } from '../logik/speicher.js';
 import { blickFuer } from './atlas.js';
@@ -6,19 +7,21 @@ import { el, esc, reich, inhalt, schmal } from '../ui.js';
 
 const wahl = speicher.hole('kartenwahl', { systeme: [], arten: ['bild', 'fakt'], neu: 15 });
 let lauf = null; // { liste, i, offen, fertig }
-const knochen = strukturen.filter((s) => s.sys === 'knochen').map((s) => s.id);
+beiWechsel(() => { lauf = null; });
+const knochen = () => aktive().filter((s) => s.sys === 'knochen').map((s) => s.id);
+const schaedel = () => strukturen.filter((s) => s.sys === 'knochen' && s.b.includes('kopf-hals')).map((s) => s.id);
 
 // Zeigt eine Struktur mit ihrer Gruppe, blassem Skelett und passender Kamera. Auch das Quiz nutzt das.
-export function hebeHervor(k, id, { gruppe = true } = {}) {
+export function hebeHervor(k, id, { gruppe = true, ua = '' } = {}) {
   if (!k.szene) return; const s = nachId.get(id);
-  const nachbarn = gruppe ? strukturen.filter((x) => x.sys === s.sys && (x.grp === s.grp || ['knochen', 'foramina'].includes(s.sys))).map((x) => x.id) : [];
-  const einzeln = new Set([id, ...nachbarn, ...(s.sys === 'foramina' ? knochen : [])]);
-  k.szene.setze({ einzeln, kontext: new Set(knochen), auswahl: null, markiert: new Set([id]), geist: false, verborgen: new Set(), schnitt: s.sys === 'foramina' && s.grp.includes('grube') ? 'kalotte' : 'aus', schnittWert: 0, seite: null });
-  k.szene.rahme([id], s.pos ? 'l' : null, blickFuer(s));
+  const nachbarn = gruppe ? aktive().filter((x) => x.sys === s.sys && (grpVon(x) === grpVon(s) || ['knochen', 'foramina'].includes(s.sys))).map((x) => x.id) : [];
+  const einzeln = new Set([id, ...nachbarn, ...(s.sys === 'foramina' && s.b.includes('kopf-hals') ? schaedel() : [])]);
+  k.szene.setze({ einzeln, start: null, lernen: true, ua, kontext: new Set(knochen()), auswahl: null, markiert: new Set([id]), geist: false, verborgen: new Set(), schnitt: s.sys === 'foramina' && s.b.includes('kopf-hals') && s.grp.includes('grube') ? 'kalotte' : 'aus', schnittWert: 0, seite: null });
+  k.szene.rahme([id], s.pos || !s.b.includes('kopf-hals') ? 'l' : null, blickFuer(s));
 }
-export function neutral(k) { k.szene?.setze({ einzeln: new Set(), kontext: new Set(), auswahl: null, markiert: new Set(), geist: false, verborgen: new Set(), systeme: new Set(['knochen', 'muskeln', 'arterien', 'venen', 'nerven', 'organe']), seiten: { muskeln: 'r' }, schnitt: 'aus' }); k.szene?.blick('schraeg'); }
+export function neutral(k) { k.szene?.setze({ start: null, lernen: false, ua: '', einzeln: new Set(), kontext: new Set(), auswahl: null, markiert: new Set(), geist: false, verborgen: new Set(), systeme: new Set(aktiv.size === 1 && aktiv.has('allgemein') ? ['knochen', 'regionen'] : ['knochen', 'muskeln', 'arterien', 'venen', 'nerven', 'organe']), seiten: { muskeln: 'r' }, schnitt: 'aus' }); k.szene?.blick('schraeg'); }
 export function lernRand(k) { k.szene?.setzeRand(schmal() ? { l: 0, r: 0, o: 0, u: 0 } : { l: 0, r: el('.lerntafel')?.offsetWidth ?? 0, o: 0, u: 0 }); }
-export const systemWahl = (an, erlaubt = systeme) => `<fieldset class="auswahl"><legend>Systeme <small>ohne Auswahl: alle</small></legend>${erlaubt.map((s) => `<label style="--f:${s.farbe}"><input type="checkbox" name="system" value="${s.id}" ${an.includes(s.id) ? 'checked' : ''}><span class="punkt"></span>${s.name}</label>`).join('')}</fieldset>`;
+export const systemWahl = (an, erlaubt = aktiveSysteme()) => `<fieldset class="auswahl"><legend>Systeme <small>ohne Auswahl: alle</small></legend>${erlaubt.map((s) => `<label style="--f:${s.farbe}"><input type="checkbox" name="system" value="${s.id}" ${an.includes(s.id) ? 'checked' : ''}><span class="punkt"></span>${s.name}</label>`).join('')}</fieldset>`;
 
 const stand = () => speicher.hole('karten', {});
 export const titel = () => 'Karteikarten';
@@ -34,13 +37,14 @@ function lies() { const f = el('.lerntafel form'); wahl.systeme = [...f.querySel
 function zaehle(k) { const l = hole(k), s = stand(); const f = l.filter((x) => s[x.id]).length; el('#kzahl').textContent = l.length ? `${f} fällig, ${l.length - f} neu` : 'Für diese Auswahl ist heute alles gelernt.'; el('[data-tu=start]').disabled = !l.length; }
 function start(k) {
   const s = stand(); neutral(k); k.ohneTipp = false;
-  const gelernt = karten.filter((c) => s[c.id]?.n > 0).length;
+  const gelernt = karten.filter((c) => s[c.id]?.n > 0 && istAktiv(nachId.get(c.struktur))).length;
+  const da = karten.filter((c) => istAktiv(nachId.get(c.struktur)));
   el('.lerntafel').innerHTML = `<h1>Karteikarten</h1><p class="vorspann">Was du kannst, kommt später wieder. Was dir schwerfällt, siehst du bald noch einmal.</p>
   <form onsubmit="return false">${systemWahl(wahl.systeme)}
   <fieldset class="auswahl"><legend>Kartenarten</legend><label><input type="checkbox" name="art" value="bild" ${wahl.arten.includes('bild') ? 'checked' : ''} ${k.ohne3d ? 'disabled' : ''}><span class="punkt"></span>Struktur im Modell erkennen</label><label><input type="checkbox" name="art" value="fakt" ${wahl.arten.includes('fakt') ? 'checked' : ''}><span class="punkt"></span>Fakten abfragen</label></fieldset>
   <label class="zeile">Neue Karten pro Runde <select name="neu">${[5, 10, 15, 25, 40].map((n) => `<option ${n === wahl.neu ? 'selected' : ''}>${n}</option>`).join('')}</select></label></form>
   <button class="knopf voll gross" data-tu="start">Runde starten</button><p id="kzahl" class="leise"></p>
-  <h2>Dein Fortschritt</h2><p class="leise">${gelernt} von ${karten.length} Karten gelernt</p><ul class="fortschritt">${systeme.map((y) => { const l = karten.filter((c) => c.sys === y.id), g = l.filter((c) => s[c.id]?.n > 0).length; return `<li style="--f:${y.farbe};--p:${g / l.length}"><span>${y.name}</span><span>${g}/${l.length}</span><i></i></li>`; }).join('')}</ul>
+  <h2>Dein Fortschritt</h2><p class="leise">${gelernt} von ${da.length} Karten gelernt</p><ul class="fortschritt">${aktiveSysteme().map((y) => { const l = da.filter((c) => c.sys === y.id); if (!l.length) return ''; const g = l.filter((c) => s[c.id]?.n > 0).length; return `<li style="--f:${y.farbe};--p:${g / l.length}"><span>${y.name}</span><span>${g}/${l.length}</span><i></i></li>`; }).join('')}</ul>
   ${speicher.dauerhaft ? '<p class="leise">Dein Fortschritt liegt nur in diesem Browser auf diesem Gerät.</p>' : '<p class="kasten klinik">Dein Browser sperrt den Speicher. Der Fortschritt geht verloren, wenn du die Seite schließt.</p>'}
   ${gelernt ? '<p><button class="textknopf" data-tu="loeschen">Kartenfortschritt löschen</button></p>' : ''}`;
   zaehle(k);
